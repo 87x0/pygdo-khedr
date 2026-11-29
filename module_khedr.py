@@ -47,6 +47,7 @@ class module_khedr(GDO_Module):
     def gdo_subscribe_events(self):
         Application.EVENTS.subscribe_times('new_message', self.on_new_message_log, 2_238_239_328)
         Application.EVENTS.add_timer_async(WAKE_PRIVATE_DELAY, self.wake_private_timer, Application.EVENTS.FOREVER)
+        Application.EVENTS.add_timer_async(5.0, self.hub_agent_timer, Application.EVENTS.FOREVER)
 
     async def wake_private_timer(self):
         """module_mira queues un-addressed private lines in temp/dog_mira/<server>/private/<user>.ibdes
@@ -72,6 +73,15 @@ class module_khedr(GDO_Module):
                     send_to_mira(mira.with_liveshow_state(mira.chat_event(None, payload)))
         except Exception:
             pass
+
+    _hub_agent_registered = False
+
+    async def hub_agent_timer(self):
+        """Register Khedr as pygdo-sink agent once the Dog runs (see hub_agent.py)."""
+        if not Application.IS_DOG or self._hub_agent_registered:
+            return
+        from gdo.khedr import hub_agent
+        self._hub_agent_registered = hub_agent.register()
 
     async def on_new_message_log(self, message):
         """Channel-tagged chat log for catch-up summaries (private dir, mode 600).
