@@ -2,5 +2,5 @@ matplotlib
 piper-tts  # local TTS for private speech (Khedr, 2026-11-26)
 databricks-sdk  # hackathon: Databricks workspace access (Khedr, 2026-11-26)
 requests  # $wind: Open-Meteo wind data (Khedr, 2026-11-27)
-msal  # gb-mail: X's Outlook read-only (Microsoft Graph)
-openpyxl  # read X's SJ xlsx statements
+msal  # Microsoft Graph login (mail reader)
+openpyxl  # read .xlsx files
