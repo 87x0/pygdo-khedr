@@ -33,7 +33,7 @@ async def handler(job: dict) -> dict:
         scope = ' '.join(f'{k}={args.get(k)}' for k in ('dataset', 'turbines', 'from', 'to') if args.get(k))
         q = str(args.get('question') or '').replace('\n', ' ')[:500]
         send_to_mira(f'$hubjob job={jid} action={job.get("action")} {scope} question: {q} '
-                     f'(args incl. data_url in {path}; answer within {int(REPLY_WAIT)}s with: '
+                     f'(args incl. data_url in {path}; data summary: ~/data/agent-readings.py {jid} [cols]; answer within {int(REPLY_WAIT)}s with: '
                      f"~/data/gdo-say.py '$hubreply {jid} <text>')")
         text = await asyncio.wait_for(fut, REPLY_WAIT)
         return {'text': text, 'source': 'Khedr (agent)'}
