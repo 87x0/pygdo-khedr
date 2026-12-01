@@ -9,6 +9,7 @@ import os
 import time
 
 ACTIONS = ['wind_question_ai']
+FOREWIND_KINDS = ('explain_alert', 'explain_plan', 'follow_up')  # only these map to the skill; never a free string
 REPLY_WAIT = 90.0
 JOB_DIR = os.path.expanduser('~/data/private/agent-jobs')
 PENDING: dict[int, asyncio.Future] = {}
@@ -32,7 +33,8 @@ async def handler(job: dict) -> dict:
         from gdo.mira.util import send_to_mira
         scope = ' '.join(f'{k}={args.get(k)}' for k in ('dataset', 'turbines', 'from', 'to') if args.get(k))
         q = str(args.get('question') or '').replace('\n', ' ')[:500]
-        cmd = '$forewind ' + str(args.get('kind') or 'job') if args.get('skill') == 'forewind' else '$hubjob'
+        kind = args.get('kind')
+        cmd = f'$forewind {kind}' if args.get('skill') == 'forewind' and kind in FOREWIND_KINDS else '$hubjob'
         send_to_mira(f'{cmd} job={jid} action={job.get("action")} {scope} question: {q} '
                      f'(args incl. data_url in {path}; data summary: ~/data/agent-readings.py {jid} [cols]; answer within {int(REPLY_WAIT)}s with: '
                      f"~/data/gdo-say.py '$hubreply {jid} <text>')")
